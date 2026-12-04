@@ -1,107 +1,92 @@
-# **SOCA: A Conversational Agent for Facility Location Problems**
+# SOCA: A Conversational Agent for Facility Location Problems
 
-Application for conversational facility-location optimization using geospatial data and mixed-integer programming.
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Fijgi15110494-blue)](https://doi.org/10.3390/ijgi15110494)
 
-## Scope
+Describe a facility location problem in plain language. SOCA fetches the data, builds the model, solves it with mixed-integer programming, and shows the result on a map.
 
-Supported models:
+> "Place 5 fire stations in Manhattan to minimize average response distance."
 
-- P-Median
-- P-Center
-- MCLP 
-- LSCP
+## Features
 
-Core capabilities:
+- **Four classic models:** P-Median, P-Center, MCLP (Maximal Covering), LSCP (Location Set Covering)
+- **Conversational setup:** a Gemini agent (Google ADK) turns requests into structured tool calls and asks for confirmation before solving
+- **Automatic data:** boundaries, population, and POIs from Overture Maps, OpenStreetMap, and HDX
+- **Road-network distances** by default, with geodesic fallback
+- **Your own data:** upload CSV, GeoJSON, or zipped Shapefiles
+- **Beyond the objective:** equity metrics, sensitivity analysis, and a reproducibility log for every run
+- **Export** to GeoJSON, CSV, or PDF
 
-- Natural-language problem setup via LLM
-- Geospatial input handling (CSV/GeoJSON/Shapefile)
-- Interactive map output and result export
+## Quick start
 
-## Architecture
-
-The product is a **FastAPI backend + Next.js (React) frontend**. The legacy Streamlit `app.py` still works for local use.
-
-## Repository Contents
-
-- `frontend/`: Next.js 16 + React UI (MapLibre map, chat, sidebar)
-- `backend/`: FastAPI server (REST/SSE API under `/api/*`)
-- `agent/`: Google ADK conversational agent and tools
-- `solvers/`: optimization model implementations
-- `utils/`: data fetching, distance, visualization, export helpers
-- `app.py`: legacy Streamlit entry point
-- `datasets/`: included datasets used for experiments/examples
-- `tests/`: unit and integration-oriented tests
-
-## Requirements
-
-- Python 3.10+
-- Node.js 20+ (for the React frontend)
-- `pip` and virtual environment tooling
-- Gemini API key
-- Optional: Gurobi license (PuLP fallback is supported)
-
-## Setup
+Requires Python 3.10+, Node.js 20+, and a [Gemini API key](https://aistudio.google.com/). Gurobi is used if licensed; PuLP otherwise.
 
 ```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# Linux/macOS
-source venv/bin/activate
-
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env                               # set GEMINI_API_KEY
 ```
 
-Create a local env file (do not commit secrets):
-
-```bash
-cp .env.example .env
-```
-
-Set `GEMINI_API_KEY` in `.env` or in `.streamlit/secrets.toml`.
-
-## Run
-
-Start the FastAPI backend:
+Run the backend and frontend in two terminals:
 
 ```bash
 uvicorn backend.main:app --reload --port 8000
 ```
 
-Start the Next.js frontend (in a second terminal):
-
 ```bash
-cd frontend
-npm install
-npm run dev
+cd frontend && npm install && npm run dev
 ```
 
-App: `http://localhost:3000` · API: `http://localhost:8000`
+Open http://localhost:3000.
 
-### Legacy Streamlit app
+### Docker
 
 ```bash
-streamlit run app.py
+docker build -t soca .
+docker run --rm -p 8080:8080 -e GEMINI_API_KEY=your_key soca
 ```
 
-Default local URL: `http://localhost:8501`
+Open http://localhost:8080. See [`deploy/README.md`](deploy/README.md) for details.
 
-## Data
+## Project layout
 
-The `datasets/` directory is intentionally included for reproducibility.
+| Path | Contents |
+|------|----------|
+| `frontend/` | Next.js UI: chat, MapLibre map, sidebar |
+| `backend/` | FastAPI REST and SSE API under `/api/*` |
+| `agent/` | ADK agent and tools |
+| `solvers/` | Optimization models |
+| `utils/` | Data fetching, distances, metrics, export |
+| `datasets/` | Example data (Manhattan, San Francisco, baseball field) |
+| `tests/` | Test suite |
+| `app.py` | Legacy Streamlit app (`streamlit run app.py`) |
 
-Expected inputs:
+Architecture overview: [`docs/architecture.md`](docs/architecture.md).
 
-- Demand points with optional demand weights
-- Candidate facility locations
-
-## Testing
+## Tests
 
 ```bash
 pytest tests/ -v
-pytest tests/ -v --cov=solvers --cov=utils --cov=agent
 ```
 
+## Citation
+
+If you use SOCA in your research, please cite:
+
+> Cho, S.; Imran, M. SOCA: A Conversational Agent for Facility Location Problems. *ISPRS International Journal of Geo-Information* **2026**, 15(11), 494. https://doi.org/10.3390/ijgi15110494
+
+```bibtex
+@article{cho2026soca,
+  title   = {SOCA: A Conversational Agent for Facility Location Problems},
+  author  = {Cho, Seonga and Imran, Mahad},
+  journal = {ISPRS International Journal of Geo-Information},
+  volume  = {15},
+  number  = {11},
+  pages   = {494},
+  year    = {2026},
+  doi     = {10.3390/ijgi15110494}
+}
+```
 
 ## Contact
-For issues and questions, use repository issues or contact: `mahad.imran29@gmail.com`
+
+Open an issue or email mahad.imran29@gmail.com.
